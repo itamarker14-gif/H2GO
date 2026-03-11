@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H2GO - Smart Hydration Tracker</title>
+    <meta name="description" content="H2GO is a smart hydration tracking app designed to help users maintain optimal water intake.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app-container" class="app-container">
+        <!-- Onboarding / Profile Modal -->
+        <div id="onboarding-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <h2>Welcome to H2GO</h2>
+                <p>Let's personalize your hydration goal.</p>
+                <form id="onboarding-form">
+                    <div class="form-group">
+                        <label for="user-age">Age</label>
+                        <input type="number" id="user-age" required min="1" placeholder="e.g. 25">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-weight">Weight (kg)</label>
+                        <input type="number" id="user-weight" required min="20" placeholder="e.g. 70">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-gender">Gender</label>
+                        <select id="user-gender" required>
+                            <option value="male" selected>Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-activity">Activity Level</label>
+                        <select id="user-activity" required>
+                            <option value="1">Sedentary (Little to no exercise)</option>
+                            <option value="1.2">Lightly active (Light exercise 1-3 days/week)</option>
+                            <option value="1.5">Moderately active (Moderate exercise 3-5 days/week)</option>
+                            <option value="1.8">Very active (Hard exercise 6-7 days/week)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Calculate My Goal</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Instructions Modal -->
+        <div id="instructions-modal" class="modal hidden">
+            <div class="modal-content glass-panel instructions-content">
+                <div class="modal-header">
+                    <h2>How to use H2GO</h2>
+                    <button id="close-instructions-btn" class="icon-btn close-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="instructions-body">
+                    <div class="instruction-item">
+                        <i class="fa-solid fa-bullseye"></i>
+                        <div>
+                            <h4>Your Goal</h4>
+                            <p>Calculated based on your weight and activity level. Update it anytime via settings ⚙️.</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <i class="fa-solid fa-seedling"></i>
+                        <div>
+                            <h4>The Virtual Plant</h4>
+                            <p>Drink water to grow your plant! It wilts if you don't drink, and blooms when you reach your goal.</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <i class="fa-solid fa-glass-water"></i>
+                        <div>
+                            <h4>Logging Water</h4>
+                            <p>Tap the quick buttons or type a custom amount. Note: Coffee and juice are less hydrating than pure water!</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <i class="fa-solid fa-fire"></i>
+                        <div>
+                            <h4>Daily Streaks</h4>
+                            <p>Hit your goal to build a streak! Your logged water resets every day automatically.</p>
+                        </div>
+                    </div>
+                </div>
+                <button id="got-it-btn" class="btn btn-primary mt-15">Got it!</button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <main id="dashboard" class="dashboard hidden">
+            <!-- Header Section -->
+            <header class="header">
+                <div class="user-greeting">
+                    <h1>H2GO</h1>
+                    <p id="today-date">Today</p>
+                </div>
+                <!-- Profile / Settings button -->
+                <div class="header-actions">
+                    <button id="help-btn" class="icon-btn" aria-label="Help"><i class="fa-solid fa-circle-question"></i></button>
+                    <button id="settings-btn" class="icon-btn" aria-label="Settings"><i class="fa-solid fa-gear"></i></button>
+                </div>
+            </header>
+
+            <!-- Progress Ring Section -->
+            <section class="progress-section">
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" viewBox="0 0 120 120">
+                        <!-- Background Circle -->
+                        <circle class="progress-ring__background" stroke-width="8" fill="transparent" r="52" cx="60" cy="60"/>
+                        <!-- Foreground Circle -->
+                        <circle class="progress-ring__circle" stroke-width="8" fill="transparent" r="52" cx="60" cy="60" stroke-linecap="round"/>
+                    </svg>
+                    <div class="progress-text">
+                        <h2 id="current-amount">0</h2>
+                        <p class="unit">ml</p>
+                        <p class="goal-text">/ <span id="daily-goal-text">2000</span> ml</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gamification: Virtual Plant -->
+            <section class="gamification-section glass-panel">
+                <div class="plant-header">
+                    <h3>Your Oasis</h3>
+                    <div class="streak-badge"><i class="fa-solid fa-fire"></i> <span id="streak-days">0</span> Day Streak</div>
+                </div>
+                <div class="plant-container">
+                    <!-- The visual representation of the plant -->
+                    <div id="plant-visual" class="plant-visual wilted">
+                        <i id="plant-icon" class="fa-solid fa-seedling"></i>
+                    </div>
+                    <p id="plant-status-text">Your plant is thirsty!</p>
+                </div>
+            </section>
+
+            <!-- Logging Section -->
+            <section class="logging-section">
+                <h3>Quick Log</h3>
+                <div class="quick-log-grid">
+                    <button class="btn quick-btn" data-amount="250" data-type="water">
+                        <i class="fa-solid fa-glass-water"></i>
+                        <span>250ml</span>
+                    </button>
+                    <button class="btn quick-btn" data-amount="500" data-type="water">
+                        <i class="fa-solid fa-bottle-water"></i>
+                        <span>500ml</span>
+                    </button>
+                    <button class="btn quick-btn" data-amount="1000" data-type="water">
+                        <i class="fa-solid fa-jug-detergent"></i>
+                        <span>1L</span>
+                    </button>
+                    <button class="btn quick-btn special" data-amount="250" data-type="coffee">
+                        <i class="fa-solid fa-mug-hot"></i>
+                        <span>Coffee (85%)</span>
+                    </button>
+                </div>
+
+                <div class="custom-log">
+                    <input type="number" id="custom-amount" placeholder="Custom ml" min="1" step="10">
+                    <select id="custom-type">
+                        <option value="water">Water (100%)</option>
+                        <option value="coffee">Coffee/Tea (85%)</option>
+                        <option value="juice">Juice (90%)</option>
+                    </select>
+                    <button id="custom-log-btn" class="btn btn-secondary">Add</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script -->
+    <script src="app.js"></script>
+</body>
+</html>
